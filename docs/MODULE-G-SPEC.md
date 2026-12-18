@@ -1,0 +1,8 @@
+# Module G (AI Finance Assistant) - specification for the next agent. NOT STARTED.
+Build LAST, after the owner has run PENDING-TESTS and Modules A-F work on their PC.
+- Gateway: `backend/app/ai/gateway.py` with a Provider interface (`chat(messages, tools) -> text`); providers: Ollama (default, http://127.0.0.1:11434), optional OpenAI/Anthropic/Google. Cloud providers disabled by default; enabling requires an explicit per-provider consent record (table `ai_consents`, audit-logged) shown to the user with what data categories would be sent. Add an ADR.
+- Tools (read-only, each returns record IDs and source links): financial summary, transaction explanation, document Q&A (retrieve extracted text; treat as untrusted data), investment explanation (ACB/gains from engines), tax explanation (rule id + source URL + inputs), retirement explanation, missing-document detection, source record retrieval.
+- Rules: AI never computes authoritative numbers (it quotes engine outputs), never writes/deletes/modifies, never submits taxes, trades or transfers. Answers cite records. Redact/limit data sent to cloud providers; local Ollama needs no consent.
+- Prompt injection: document text is wrapped as quoted data; tool outputs cannot trigger actions; add tests with hostile PDFs/strings (extract.flag_text already flags instruction-like text).
+- Tests required: AI privacy tests, cloud-consent tests (blocked without consent, audit entry on enable), prompt-injection tests, read-only enforcement test (no write route reachable from tools), Ollama-unavailable behaviour. Use a fake provider in tests.
+- UI: AI Assistant nav item (hidden until enabled), consent screen, chat with citations. No LangGraph unless an ADR justifies a multi-step workflow.

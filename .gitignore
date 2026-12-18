@@ -1,0 +1,10 @@
+__pycache__/
+.pytest_cache/
+.venv/
+node_modules/
+*.db
+*.sqlite3
+.env
+vault/
+backups/
+*.key

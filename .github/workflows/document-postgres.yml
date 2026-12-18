@@ -1,0 +1,50 @@
+name: Disposable PostgreSQL 17 security gate
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  postgres-security:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: finance_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: synthetic-ci-only
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres -d finance_test"
+          --health-interval 5s --health-timeout 3s --health-retries 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install 'sqlalchemy>=2,<3' 'psycopg[binary]>=3,<4' 'alembic>=1,<2' 'pytest>=8,<10'
+      - name: Create restricted runtime role
+        env:
+          PGPASSWORD: synthetic-ci-only
+        run: |
+          psql -h localhost -U postgres -d finance_test -v ON_ERROR_STOP=1 <<'SQL'
+          CREATE ROLE finance_api LOGIN PASSWORD 'synthetic-runtime-only' NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE NOINHERIT;
+          SQL
+      - name: Apply reconstructed migrations (disposable database ONLY)
+        working-directory: backend
+        env:
+          DATABASE_URL: postgresql+psycopg://postgres:synthetic-ci-only@localhost:5432/finance_test
+        run: python -m alembic -x ci=true upgrade head
+      - name: Grant minimal read-only schema access
+        env:
+          PGPASSWORD: synthetic-ci-only
+        run: |
+          psql -h localhost -U postgres -d finance_test -v ON_ERROR_STOP=1 <<'SQL'
+          GRANT CONNECT ON DATABASE finance_test TO finance_api;
+          GRANT USAGE ON SCHEMA public TO finance_api;
+          GRANT SELECT ON tenants, memberships, document_metadata, document_grants TO finance_api;
+          SQL
+      - name: Execute real PostgreSQL 17 tests (no skips)
+        working-directory: backend
+        env:
+          TEST_DATABASE_URL: postgresql+psycopg://finance_api:synthetic-runtime-only@localhost:5432/finance_test
+        run: python -m pytest -q -m integration -rs && python -m pytest -q -m 'not integration'

@@ -1,0 +1,7 @@
+# Paste this to start the next agent
+You are continuing an existing project (not greenfield): the Canadian Personal Finance, Wealth & Tax Intelligence Platform in this repository, using Claude Code or a similar agent.
+Read first, in order: CHECKPOINT.md, AGENTS.md, docs/HANDOFF.md, docs/PENDING-TESTS.md, docs/PHASE1-COMPLETION-AUDIT.md, docs/KNOWN-LIMITATIONS.md, docs/MODULE-G-SPEC.md, docs/adr/0016-*.md, docs/adr/0017-*.md, docs/rules/*.md.
+Then inspect git status/branch/log, install dependencies, run the baseline tests and report real results (PASSED/FAILED/SKIPPED/NOT EXECUTED/BLOCKED). Below this prompt I will paste my own test results and failure logs; fix those first, because most app code (backend/app/local, alembic_local, frontend, tests/local) was written but never executed.
+Then follow docs/HANDOFF.md section 5 in order. Work in 3-8-file checkpoints; after each: run tests, update CHECKPOINT.md (under 40 lines) and docs/PENDING-TESTS.md, summarize, list blockers, stop.
+Constraints: two phases only; Phase 1 is local single-user SQLite; do not start Phase 2 until I approve; Decimal-only money; deterministic engines; AI last, read-only, local-first (docs/MODULE-G-SPEC.md); tax rules only from official sources with URLs and dates, never guessed; no real data or secrets in Git; do not edit PostgreSQL migrations 0004/0005 or rewrite history; do not merge to main.
+Ask me only for items in HANDOFF section 6 when they block you; otherwise use reasonable assumptions.

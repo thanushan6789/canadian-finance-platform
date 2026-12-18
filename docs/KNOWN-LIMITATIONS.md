@@ -1,0 +1,14 @@
+# Known limitations (Phase 1)
+- Much of the app layer (API, SQLite migration, frontend, Playwright tests) was written without being executed; see docs/PENDING-TESTS.md.
+- Tax: 2026 basic estimate is complete for brackets, basic personal amounts, Canada employment amount, Ontario tax reduction, surtax and health premium; 2025 estimate available from payroll-guide figures (confirm vs ON428; no 2025 CPP/EI amounts). Other federal/Ontario credits, CPP/EI tax treatment, dividend gross-up/credits are not built; inclusion rate defaults to the verified one-half rule but can be overridden. Estimates are not returns and nothing is filed.
+- Investments: no vendor-specific Wealthsimple preset (needs a redacted real export); mapping is user-defined. Superficial losses are flagged, not computed; no foreign-currency ACB; no ACB for registered accounts (by design).
+- Mortgage balance is estimated by counting payments; confirm against lender statements. Variable-rate changes over time are not modelled.
+- Multi-currency: stored, not converted. Net worth assumes CAD.
+- SQLite file not app-encrypted (ADR-0017). Vault and backups are.
+- No malware scanning, no email ingestion, no bank sync (future hooks).
+- Frontend pages are functional forms returning JSON; they are not polished dashboards or charts.
+- AI Assistant (Module G) is NOT implemented. Phase 1 cannot be called complete until it is.
+- PostgreSQL / multi-tenant / RLS are Phase 2 and unverified (docs/UNTESTED-REGISTER.md).
+- Dividends: gross-up (138%/115%) is from the current CRA line 12000 page; federal credit rates come from a 2020 archived CRA guide and Ontario credit rates from the Ontario table through 2025. The calculator (/api/tax/dividends) flags them as unconfirmed; dividends are NOT yet part of the T1 proposal or the tax estimate.
+- Dashboard has no market values (no price feed); investments show cost base and realized gains only.
+- Service worker caches only the app shell, never /api.
