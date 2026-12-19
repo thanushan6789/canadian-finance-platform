@@ -1,4 +1,4 @@
-# Module G (AI Finance Assistant) - specification for the next agent. NOT STARTED.
+# Module G (AI Finance Assistant) - specification for the next agent. FIRST CUT BUILT in checkpoint 12 (see ADR-0018); live Ollama unverified.
 Build LAST, after the owner has run PENDING-TESTS and Modules A-F work on their PC.
 - Gateway: `backend/app/ai/gateway.py` with a Provider interface (`chat(messages, tools) -> text`); providers: Ollama (default, http://127.0.0.1:11434), optional OpenAI/Anthropic/Google. Cloud providers disabled by default; enabling requires an explicit per-provider consent record (table `ai_consents`, audit-logged) shown to the user with what data categories would be sent. Add an ADR.
 - Tools (read-only, each returns record IDs and source links): financial summary, transaction explanation, document Q&A (retrieve extracted text; treat as untrusted data), investment explanation (ACB/gains from engines), tax explanation (rule id + source URL + inputs), retirement explanation, missing-document detection, source record retrieval.

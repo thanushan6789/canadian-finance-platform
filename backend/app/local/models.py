@@ -213,3 +213,14 @@ class RecurringBill(LocalBase):
     amount: Mapped[Decimal] = mapped_column(DecimalText)
     next_due: Mapped[date] = mapped_column(Date)
     every_days: Mapped[int] = mapped_column(Integer, default=30)
+
+
+class AiConsent(LocalBase):
+    """Per-provider, per-category consent to send data to a CLOUD provider. Empty by default; local Ollama needs none."""
+    __tablename__ = "ai_consents"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_id)
+    tenant_id: Mapped[str] = mapped_column(String(36), default=LOCAL_TENANT_ID)
+    provider: Mapped[str] = mapped_column(String(20))
+    categories: Mapped[str] = mapped_column(String(200))     # comma-separated
+    granted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)

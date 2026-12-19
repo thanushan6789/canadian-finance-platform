@@ -171,5 +171,7 @@ def create_app(database_url: str | None = None) -> FastAPI:
     register_more(app)
     from app.local.routes_final import register as register_final
     register_final(app)
+    from app.local.routes_ai import register as register_ai
+    register_ai(app)
     return app
 

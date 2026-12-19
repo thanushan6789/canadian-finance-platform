@@ -120,7 +120,7 @@ def register(app: FastAPI) -> None:
         biz = tax_calc.t2125_net(_dec(b.business_revenue, "business_revenue"), {k: _dec(v, k) for k, v in b.business_expenses.items()})
         rr = tax_calc.rrsp_deduction(_dec(b.rrsp_contributions, "rrsp_contributions"), _dec(b.rrsp_deduction_limit, "rrsp_deduction_limit"))
         from app.engines import dividends as div
-        dv = div.dividend_effects(_dec(b.dividends_eligible, "dividends_eligible"), _dec(b.dividends_other, "dividends_other"), None, b.dividend_rate_confirmed)
+        dv = div.dividend_effects(_dec(b.dividends_eligible, "dividends_eligible"), _dec(b.dividends_other, "dividends_other"), None, b.dividend_rates_confirmed)
         credits = {k: str(dv[k]) for k in ("federal_dtc", "ontario_dtc")} if dv["taxable_total"] > 0 else None
         res = t1.proposed_t1(b.year, employment=_dec(b.employment, "employment"), interest=inc["interest"], taxable_capital_gain=cg["taxable_capital_gain"],
                              rental_net=rental, business_net=biz["net_business_income"], rrsp_deduction=rr["claimable"], other_deductions=_dec(b.other_deductions, "other_deductions"), dividends_received=inc["dividend"],

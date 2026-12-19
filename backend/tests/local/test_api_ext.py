@@ -21,7 +21,7 @@ def c(tmp_path, monkeypatch):
 def test_tax_estimate_and_missing_year(c):
     r = c.get("/api/tax/estimate", params={"year": 2026, "taxable_income": "100000"}).json()
     assert r["federal_tax"] == "14392.73" and r["total"] == str(__import__("decimal").Decimal("14392.73") + __import__("decimal").Decimal("6284.52") + __import__("decimal").Decimal("93.30") + 750)
-    assert c.get("/api/tax/estimate", params={"year": 2025, "taxable_income": "1"}).status_code == 404
+    assert c.get("/api/tax/estimate", params={"year": 2024, "taxable_income": "1"}).status_code == 404
 
 
 def test_retirement_scenarios(c):

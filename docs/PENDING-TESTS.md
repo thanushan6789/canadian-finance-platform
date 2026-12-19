@@ -95,3 +95,22 @@ cd ..\frontend ; npm install ; npx playwright install chromium
 | P-52 | `pytest -q tests/local/test_api_final.py` (7 tests) | adds T1 with dividends entered (total income 2955.00, federal credit 259.20) | NOT EXECUTED |
 | P-53 | Compare the 2025 estimate (20k, 60k, 100k, 150k) with the CRA 2025 T1/ON428 worksheet or a trusted calculator; confirm the Ontario figures against the 2025 ON428 form (currently sourced from the July 2025 payroll guide) | agree to the cent | NOT EXECUTED |
 | P-54 | UI: Tax Centre > Return preparation with dividends_eligible/other and dividend_rates_confirmed true/false | flags change; credits reported, not applied | NOT EXECUTED |
+
+## Results reported by the owner on Windows (2026-12-18)
+| ID | Result |
+|---|---|
+## Checkpoint 12 (Module G) - all NOT EXECUTED unless stated
+| ID | Test | Status |
+|---|---|---|
+| P-55 | `pytest -q tests/ai` (10 tests, fake providers) | PASSED in authoring sandbox only; re-run on PC |
+| P-56 | `pytest -q tests/local/test_api_ai.py` (disabled by default, login required, fake-provider chat, cloud consent grant/revoke, write tools refused) | NOT EXECUTED |
+| P-57 | Live Ollama: install Ollama, `ollama pull <model>`, set `FINANCE_OLLAMA_MODEL`, `FINANCE_AI_ENABLED=1`, ask "What was my net worth this month?" and confirm numbers match the Dashboard | NOT EXECUTED |
+| P-58 | Cloud provider with a throwaway key: confirm blocked before consent, redaction in the sent payload, revoke works | NOT EXECUTED |
+| P-59 | Frontend: AI Assistant nav item appears only when enabled; consent fieldset only for cloud providers | NOT EXECUTED |
+| P-60 | Alembic baseline must be re-frozen after the new `ai_consents` table (P-33/P-34) and schema-parity test re-run | NOT EXECUTED |
+
+| P-01 / P-08 | FAILED at collection (18 errors, `No module named 'app'`) because pytest was run without backend on sys.path. Fix shipped in checkpoint 11 (pytest.ini + conftest.py). Re-run NOT EXECUTED yet. |
+| P-47 | FAILED at collection for the same reason; re-run pending. |
+| P-04 / P-05 | NOT EXECUTED: the command was mistyped with "then" included; also alembic CLI needed `prepend_sys_path` (added to alembic_local.ini in checkpoint 11). |
+| P-06 / P-07 | NOT EXECUTED: `vite` not found because `npm install` had not completed. |
+Next: re-run `pytest -q -rs` from backend/ and send the new output.

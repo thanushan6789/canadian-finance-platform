@@ -3,10 +3,12 @@ import { api, login, setup } from "./api";
 import { Accounts, Retirement, TaxCentre } from "./Pages";
 import { Transactions } from "./Transactions";
 import { BrokerageImport, Settings, TaxReturnTools } from "./Pages3";
+import { AiAssistant, useAiEnabled } from "./AiPage";
 import { Budgets, Documents, Goals, Investments, Properties } from "./Pages2";
 
-const NAV = ["Dashboard", "Accounts", "Transactions", "Budgets", "Documents", "Properties", "Investments", "Tax Centre", "Retirement", "Settings"] as const;
-type Page = (typeof NAV)[number];
+const BASE_NAV = ["Dashboard", "Accounts", "Transactions", "Budgets", "Documents", "Properties", "Investments", "Tax Centre", "Retirement", "Settings"] as const;
+const NAV_ALL = [...BASE_NAV, "AI Assistant"] as const;
+type Page = (typeof NAV_ALL)[number];
 
 function Auth({ onDone }: { onDone: () => void }) {
   const [needsSetup, setNeedsSetup] = useState<boolean | null>(null);
@@ -58,13 +60,13 @@ function Dashboard() {
 function Placeholder({ name }: { name: string }) { return <p>{name}: not implemented yet.</p>; }
 
 export function App() {
-  const [authed, setAuthed] = useState(false); const [page, setPage] = useState<Page>("Dashboard");
+  const [authed, setAuthed] = useState(false); const [page, setPage] = useState<Page>("Dashboard"); const aiOn = useAiEnabled(authed);
   if (!authed) return <main><Auth onDone={() => setAuthed(true)} /></main>;
   return (
     <div style={{ display: "flex", gap: 24 }}>
-      <nav aria-label="Main"><ul style={{ listStyle: "none", padding: 8 }}>{NAV.map(n =>
+      <nav aria-label="Main"><ul style={{ listStyle: "none", padding: 8 }}>{(aiOn ? NAV_ALL : BASE_NAV).map(n =>
         <li key={n}><button aria-current={page === n ? "page" : undefined} onClick={() => setPage(n)}>{n}</button></li>)}</ul></nav>
-      <main>{page === "Dashboard" ? <Dashboard /> : page === "Accounts" ? <Accounts /> : page === "Transactions" ? <Transactions /> : page === "Budgets" ? <><Budgets /><Goals /></> : page === "Documents" ? <Documents /> : page === "Properties" ? <Properties /> : page === "Investments" ? <><Investments /><BrokerageImport /></> : page === "Settings" ? <Settings /> : page === "Tax Centre" ? <><TaxCentre /><TaxReturnTools /></> : page === "Retirement" ? <Retirement /> : <Placeholder name={page} />}</main>
+      <main>{page === "Dashboard" ? <Dashboard /> : page === "Accounts" ? <Accounts /> : page === "Transactions" ? <Transactions /> : page === "Budgets" ? <><Budgets /><Goals /></> : page === "Documents" ? <Documents /> : page === "Properties" ? <Properties /> : page === "Investments" ? <><Investments /><BrokerageImport /></> : page === "Settings" ? <Settings /> : page === "Tax Centre" ? <><TaxCentre /><TaxReturnTools /></> : page === "Retirement" ? <Retirement /> : page === "AI Assistant" && aiOn ? <AiAssistant /> : <Placeholder name={page} />}</main>
     </div>
   );
 }
